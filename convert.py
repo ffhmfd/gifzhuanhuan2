@@ -31,6 +31,7 @@ def convert_webm_to_gif(input_path: Path, output_path: Path) -> bool:
         "ffmpeg",
         "-i", str(input_path),
         "-vf", "palettegen=stats_mode=diff",
+        "-frames:v", "1", "-update", "1",
         "-y",
         str(palette_path),
     ]
@@ -45,7 +46,8 @@ def convert_webm_to_gif(input_path: Path, output_path: Path) -> bool:
         "-i", str(input_path),
         "-i", str(palette_path),
         "-lavfi",
-        "[0:v]format=rgba[orig];color=white:s=iwxih,format=rgba[bg];"
+        "[0:v]format=rgba,split[orig][copy];"
+        "[copy]drawbox=x=0:y=0:w=iw:h=ih:color=white:t=fill[bg];"
         "[bg][orig]overlay=format=auto[fg];[fg][1:v]paletteuse=dither=bayer:bayer_scale=5",
         "-y",
         str(output_path),
